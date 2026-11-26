@@ -1,6 +1,8 @@
 //! Arayüz metinleri. Dil, Windows görüntüleme dilinden otomatik seçilir; bilinmeyen dillerde İngilizce.
 
 pub struct Lang {
+    pub language: &'static str,
+    pub auto: &'static str,
     pub copied: &'static str,
     pub title: &'static str,
     pub hotkey: &'static str,
@@ -18,6 +20,8 @@ pub struct Lang {
 }
 
 pub const EN: Lang = Lang {
+    language: "Language",
+    auto: "Automatic",
     copied: "Copied to clipboard",
     title: "Color Hex - Settings",
     hotkey: "Shortcut",
@@ -35,6 +39,8 @@ pub const EN: Lang = Lang {
 };
 
 pub const TR: Lang = Lang {
+    language: "Dil",
+    auto: "Otomatik",
     copied: "Panoya kopyalandı",
     title: "Color Hex - Ayarlar",
     hotkey: "Kısayol",
@@ -52,6 +58,8 @@ pub const TR: Lang = Lang {
 };
 
 pub const DE: Lang = Lang {
+    language: "Sprache",
+    auto: "Automatisch",
     copied: "In Zwischenablage kopiert",
     title: "Color Hex - Einstellungen",
     hotkey: "Tastenkürzel",
@@ -69,6 +77,8 @@ pub const DE: Lang = Lang {
 };
 
 pub const ES: Lang = Lang {
+    language: "Idioma",
+    auto: "Automático",
     copied: "Copiado al portapapeles",
     title: "Color Hex - Ajustes",
     hotkey: "Atajo",
@@ -86,6 +96,8 @@ pub const ES: Lang = Lang {
 };
 
 pub const FR: Lang = Lang {
+    language: "Langue",
+    auto: "Automatique",
     copied: "Copié dans le presse-papiers",
     title: "Color Hex - Paramètres",
     hotkey: "Raccourci",
@@ -103,6 +115,8 @@ pub const FR: Lang = Lang {
 };
 
 pub const RU: Lang = Lang {
+    language: "Язык",
+    auto: "Автоматически",
     copied: "Скопировано в буфер",
     title: "Color Hex - Настройки",
     hotkey: "Сочетание",
@@ -118,6 +132,18 @@ pub const RU: Lang = Lang {
     saved: "Сохранено.",
     saved_hook: "Сохранено (через перехват клавиатуры).",
 };
+
+/// Ayar penceresindeki dil listesi (0 = otomatik).
+pub const NAMES: [&str; 6] = ["English", "Türkçe", "Deutsch", "Español", "Français", "Русский"];
+pub const ALL: [&Lang; 6] = [&EN, &TR, &DE, &ES, &FR, &RU];
+
+/// sel: 0 = otomatik, 1.. = NAMES sırası
+pub fn get(sel: usize) -> &'static Lang {
+    if sel >= 1 && sel <= ALL.len() {
+        return ALL[sel - 1];
+    }
+    detect()
+}
 
 /// Windows kullanıcı arayüzü dilini okur (LANGID'in birincil dil kısmı).
 pub fn detect() -> &'static Lang {

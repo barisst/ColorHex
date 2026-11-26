@@ -61,6 +61,7 @@ const ID_AUTOSTART: i32 = 104;
 const ID_CLOSE: i32 = 105;
 const ID_EXIT: i32 = 106;
 const ID_HINT: i32 = 107;
+const ID_LANG: i32 = 108;
 
 const FORMATS: [&str; 6] = [
     "HEX  (FF8800)",
@@ -87,11 +88,11 @@ static SWALLOW_KEY: AtomicBool = AtomicBool::new(false);
 static SWALLOW_LUP: AtomicBool = AtomicBool::new(false);
 static SWALLOW_RUP: AtomicBool = AtomicBool::new(false);
 
-static LANG: std::sync::OnceLock<&'static lang::Lang> = std::sync::OnceLock::new();
+static LANG_SEL: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 #[allow(non_snake_case)]
 fn L() -> &'static lang::Lang {
-    LANG.get_or_init(lang::detect)
+    lang::get(LANG_SEL.load(SeqCst))
 }
 
 fn wide(s: &str) -> Vec<u16> {
@@ -115,11 +116,12 @@ struct Config {
     format: usize,
     hash: bool,
     autostart: bool,
+    lang: usize,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Config { mods: MOD_WIN as u32, vk: 0x43, format: 0, hash: false, autostart: true }
+        Config { mods: MOD_WIN as u32, vk: 0x43, format: 0, hash: false, autostart: true, lang: 0 }
     }
 }
 
@@ -153,6 +155,7 @@ fn load_config() -> Config {
                 "format" => c.format = v.parse::<usize>().unwrap_or(0).min(FORMATS.len() - 1),
                 "hash" => c.hash = v == "1",
                 "autostart" => c.autostart = v != "0",
+                "language" => c.lang = v.parse::<usize>().unwrap_or(0).min(lang::NAMES.len()),
                 _ => {}
             }
         }
@@ -167,8 +170,8 @@ fn load_config() -> Config {
 fn save_config() {
     let c = cfg();
     let txt = format!(
-        "; Color Hex settings\r\nhotkey_mods={}\r\nhotkey_vk={}\r\nformat={}\r\nhash={}\r\nautostart={}\r\n",
-        c.mods, c.vk, c.format, c.hash as u8, c.autostart as u8
+        "; Color Hex settings\r\nhotkey_mods={}\r\nhotkey_vk={}\r\nformat={}\r\nhash={}\r\nautostart={}\r\nlanguage={}\r\n",
+        c.mods, c.vk, c.format, c.hash as u8, c.autostart as u8, c.lang
     );
     let _ = std::fs::write(config_path(), txt);
 }
@@ -918,7 +921,7 @@ unsafe fn open_settings() {
 
     let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     let ex = WS_EX_CONTROLPARENT;
-    let mut rc = RECT { left: 0, top: 0, right: sc(400), bottom: sc(262) };
+    let mut rc = RECT { left: 0, top: 0, right: sc(400), bottom: sc(302) };
     AdjustWindowRectExForDpi(&mut rc, style, 0, ex, (s * 96.0) as u32);
     let (ww, wh) = (rc.right - rc.left, rc.bottom - rc.top);
     let mut mi: MONITORINFO = zeroed();
@@ -967,8 +970,16 @@ unsafe fn open_settings() {
     let auto = mk("BUTTON", L().autostart, WS_TABSTOP | BS_AUTOCHECKBOX as u32, ID_AUTOSTART, 140, 174, 250, 24);
     SendMessageW(auto, BM_SETCHECK, if c.autostart { 1 } else { 0 }, 0);
 
-    mk("BUTTON", L().exit, WS_TABSTOP | BS_PUSHBUTTON as u32, ID_EXIT, 20, 216, 150, 30);
-    mk("BUTTON", L().close, WS_TABSTOP | BS_DEFPUSHBUTTON as u32, ID_CLOSE, 280, 216, 100, 30);
+    mk("STATIC", L().language, 0, 0, 20, 214, 120, 20);
+    let lc = mk("COMBOBOX", "", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST as u32, ID_LANG, 140, 210, 240, 220);
+    for name in std::iter::once(L().auto).chain(lang::NAMES) {
+        let w = wide(name);
+        SendMessageW(lc, CB_ADDSTRING, 0, w.as_ptr() as isize);
+    }
+    SendMessageW(lc, CB_SETCURSEL, c.lang, 0);
+
+    mk("BUTTON", L().exit, WS_TABSTOP | BS_PUSHBUTTON as u32, ID_EXIT, 20, 256, 150, 30);
+    mk("BUTTON", L().close, WS_TABSTOP | BS_DEFPUSHBUTTON as u32, ID_CLOSE, 280, 256, 100, 30);
 
     ShowWindow(hwnd, SW_SHOW);
     send_dummy_key(); // ön plana gelme izni
@@ -1011,6 +1022,16 @@ unsafe extern "system" fn settings_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LP
                 ID_HASH => {
                     let v = is_checked(ctl(hwnd, ID_HASH));
                     set_cfg(|c| c.hash = v);
+                }
+                ID_LANG if notify == CBN_SELCHANGE as u32 => {
+                    let sel = SendMessageW(ctl(hwnd, ID_LANG), CB_GETCURSEL, 0, 0);
+                    if sel >= 0 {
+                        set_cfg(|c| c.lang = sel as usize);
+                        LANG_SEL.store(sel as usize, SeqCst);
+                        // pencereyi yeni dille yeniden aç
+                        PostMessageW(MAIN_HWND.load(SeqCst), WM_APP_SETTINGS, 1, 0);
+                        DestroyWindow(hwnd);
+                    }
                 }
                 ID_AUTOSTART => {
                     let v = is_checked(ctl(hwnd, ID_AUTOSTART));
@@ -1178,6 +1199,7 @@ fn main() {
 
         let c = load_config();
         CFG.with(|x| *x.borrow_mut() = c);
+        LANG_SEL.store(c.lang, SeqCst);
         if !has("--no-autostart") {
             if c.autostart {
                 register_autostart();

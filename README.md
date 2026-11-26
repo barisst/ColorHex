@@ -58,14 +58,17 @@ Open the picker with **Win + C**, then **right-click** — or simply run `ColorH
 
 - **Include # in HEX code** — off by default, so `FF8800` is copied.
 - **Start with Windows** — on by default.
+- **Language** — *Automatic* (default) or any supported language.
 - **Quit app** — stops Color Hex.
 
 Settings are saved in `ColorHex.ini` next to the exe, so the app is fully portable. Keep the exe in a folder you can write to (not `Program Files`).
 
 ## Languages
 
-The interface follows your Windows display language automatically:
-**English, Türkçe, Deutsch, Español, Français, Русский**. Any other language falls back to English.
+Available in **English, Türkçe, Deutsch, Español, Français, Русский**.
+
+By default (**Automatic**) the interface follows your Windows display language; any other language falls back to English.
+You can pick a specific language in **Settings → Language**.
 
 ## Light on resources
 
