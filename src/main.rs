@@ -614,7 +614,10 @@ unsafe fn render(app: &mut App, capture: bool) {
         app.color = (p[i + 2], p[i + 1], p[i]);
     }
 
-    let label = format_color(app.color, &cfg());
+    // ekranda HEX her zaman # ile; panoya kopyalanan ayara bağlı
+    let mut shown = cfg();
+    shown.hash = true;
+    let label = format_color(app.color, &shown);
     draw(g, app.state, app.color, &label);
 
     let mut mi: MONITORINFO = zeroed();
