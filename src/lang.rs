@@ -50,7 +50,7 @@ pub const TR: Lang = Lang {
     format: "Kopyalama formatı",
     hash: "HEX kodunda # işareti olsun",
     autostart: "Windows ile başlat",
-    exit: "Uygulamadan çık",
+    exit: "Yazılımı kapat",
     close: "Kapat",
     need_two: "İki tuş gerekli: Ctrl, Alt, Shift veya Win + bir tuş.",
     saved: "Kaydedildi.",

@@ -1,6 +1,6 @@
 [package]
 name = "color-hex"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Tiny hidden Windows color picker: press Win+C, click, get the color code in your clipboard"
 

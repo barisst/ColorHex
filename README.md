@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/barisst/ColorHex/raw/main/ColorHex.exe"><b>⬇ Download ColorHex.exe</b></a>
+  <a href="https://github.com/barisst/ColorHex/releases/latest/download/ColorHex.exe"><b>⬇ Download ColorHex.exe</b></a>
   &nbsp;·&nbsp; Windows 10 / 11 (64-bit) &nbsp;·&nbsp; ~250 KB &nbsp;·&nbsp; no installation
 </p>
 
@@ -24,7 +24,7 @@
 
 ## How to use
 
-1. **Download** [`ColorHex.exe`](https://github.com/barisst/ColorHex/raw/main/ColorHex.exe) and put it in any folder you like (for example `Documents\ColorHex`).
+1. **Download** [`ColorHex.exe`](https://github.com/barisst/ColorHex/releases/latest/download/ColorHex.exe) (always the latest version — see [Releases](https://github.com/barisst/ColorHex/releases)) and put it in any folder you like (for example `Documents\ColorHex`).
 2. **Double-click it once.** Nothing appears — that's expected. It now runs quietly in the background and will start automatically with Windows.
 3. Press **Win + C**. A round magnifier follows your mouse and shows the exact pixel under the cursor, its color code and a color preview.
 4. **Left-click** to copy the code. You'll see *"Copied to clipboard"* and the magnifier closes.
